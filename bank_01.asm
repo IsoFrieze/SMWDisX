@@ -71,30 +71,30 @@ InvertAccum:
     INC A                                     ; /
     RTS
 
-CODE_01804E:
+SpawnSpriteSkidSmoke:
     LDA.W SpriteBlockedDirs,X                 ; \ Branch if in air
     BEQ Return018072                          ; /
-    LDA.B TrueFrame
-    AND.B #$03
-    ORA.B LevelIsSlippery
-    BNE Return018072
-    LDA.B #$04
-    STA.B _0
-    LDA.B #$0A
-    STA.B _1
-CODE_018063:
+    LDA.B TrueFrame                           ; \ Return if not every 4th frame
+    AND.B #$03                                ; | or level is slippery
+    ORA.B LevelIsSlippery                     ; |
+    BNE Return018072                          ; /
+    LDA.B #$04                                ; \ Smoke offset from sprite
+    STA.B _0                                  ; | x = #$04, y = #$0A
+    LDA.B #$0A                                ; |
+    STA.B _1                                  ; /
+SpawnSmokeAtSpriteOffset:
     JSR IsSprOffScreen
     BNE Return018072
     LDY.B #$03
 CODE_01806A:
     LDA.W SmokeSpriteNumber,Y
-    BEQ CODE_018073
+    BEQ SetSpriteSmoke
     DEY
     BPL CODE_01806A
 Return018072:
     RTS
 
-CODE_018073:
+SetSpriteSmoke:
     LDA.B #$03
     STA.W SmokeSpriteNumber,Y
     LDA.B SpriteXPosLow,X
@@ -1504,7 +1504,7 @@ CODE_0189B4:
   + SEC
     SBC.B _0
     STA.B SpriteXSpeed,X
-    JSR CODE_01804E
+    JSR SpawnSpriteSkidSmoke
 CODE_0189E6:
     STZ.W SpriteMisc1570,X
     JSR CODE_018B43
@@ -1567,7 +1567,7 @@ CODE_018A29:
     SBC.B _0
     STA.W SpriteXSpeed,Y
     STA.B SpriteXSpeed,X
-    JSR CODE_01804E
+    JSR SpawnSpriteSkidSmoke
 CODE_018A62:
     STZ.W SpriteMisc1570,X
     JSR CODE_018B43
@@ -11833,7 +11833,7 @@ LineRope_Chainsaw:
     STA.B _0
     LDA.B #$F2
     STA.B _1
-    JSR CODE_018063
+    JSR SpawnSmokeAtSpriteOffset
 LineGrinder:
     LDA.B TrueFrame
     AND.B #$07
@@ -13460,7 +13460,7 @@ CODE_01E393:
     ROR A
     EOR.B SpriteXSpeed,X
     BPL +
-    JSR CODE_01804E
+    JSR SpawnSpriteSkidSmoke
     JSR SetAnimationFrame
   + RTS
 

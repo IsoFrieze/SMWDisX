@@ -9947,7 +9947,7 @@ CODE_00D61E:
     BEQ +
     LDA.B LevelIsSlippery
     BNE +
-    JSR CODE_00FE4A
+    JSR SpawnPlayerSkidSmoke
   + JMP CODE_00D764
 
 CODE_00D630:
@@ -10002,7 +10002,7 @@ CODE_00D68D:
     LDA.W PlayerSlopePose
     BEQ +
 CODE_00D692:
-    JSR CODE_00FE4A
+    JSR SpawnPlayerSkidSmoke
     LDA.W CurrentSlope
     BEQ +
     JSR CODE_00D968
@@ -10068,7 +10068,7 @@ CODE_00D6EC:
     BNE +
     LDA.B #$0D
     STA.W PlayerTurningPose
-    JSR CODE_00FE4A
+    JSR SpawnPlayerSkidSmoke
   + TXA
     CLC
     ADC.B #$90
@@ -14627,44 +14627,44 @@ CODE_00FE16:
     STA.W ExtSpriteMisc176F,Y
     JMP CODE_00FE0A
 
-CODE_00FE4A:
-    LDA.B TrueFrame
-    AND.B #$03
-    ORA.B PlayerInAir
-    ORA.B PlayerXPosScrRel+1
-    ORA.B PlayerYPosScrRel+1
-    ORA.B SpriteLock
-    BNE Return00FE71
-    LDA.B byetudlrHold
-    AND.B #$04
-    BEQ CODE_00FE67
-    LDA.B PlayerXSpeed+1
-    CLC
-    ADC.B #$08
-    CMP.B #$10
-    BCC Return00FE71
+SpawnPlayerSkidSmoke:
+    LDA.B TrueFrame                           ;\ Only every 4th frame, and not if in the
+    AND.B #$03                                ;| air, offscreen, or frozen
+    ORA.B PlayerInAir                         ;|
+    ORA.B PlayerXPosScrRel+1                  ;|
+    ORA.B PlayerYPosScrRel+1                  ;|
+    ORA.B SpriteLock                          ;|
+    BNE Return00FE71                          ;/
+    LDA.B byetudlrHold                        ;\ If holding down, need an X speed of
+    AND.B #$04                                ;| at least $08 left or right
+    BEQ CODE_00FE67                           ;|
+    LDA.B PlayerXSpeed+1                      ;|
+    CLC                                       ;|
+    ADC.B #$08                                ;|
+    CMP.B #$10                                ;|
+    BCC Return00FE71                          ;/
 CODE_00FE67:
     LDY.B #$03
 CODE_00FE69:
     LDA.W SmokeSpriteNumber,Y
-    BEQ CODE_00FE72
+    BEQ SetPlayerSmoke
     DEY
     BNE CODE_00FE69
 Return00FE71:
     RTS
 
-CODE_00FE72:
+SetPlayerSmoke:
     LDA.B #$03
     STA.W SmokeSpriteNumber,Y
     LDA.B PlayerXPosNext
-    ADC.B #$04
+    ADC.B #$04                                ; carry isn't cleared first
     STA.W SmokeSpriteXPos,Y
     LDA.B PlayerYPosNext
     ADC.B #$1A
     PHX
-    LDX.W PlayerRidingYoshi
-    BEQ +
-    ADC.B #$10
+    LDX.W PlayerRidingYoshi                   ;\ $10 lower when riding Yoshi
+    BEQ +                                     ;|
+    ADC.B #$10                                ;/
   + STA.W SmokeSpriteYPos,Y
     PLX
     LDA.B #$13
