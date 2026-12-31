@@ -15,6 +15,10 @@ On Linux, steps are the same but use asar instead of asar.exe and PATCH.sh inste
 # Status
 All 5 versions assemble and play exactly like they should!
 
+# AI Disclosure
+No AI or LLMs have been used in the creation of this disassembly.
+Any AI assisted contributions to this disassembly will be declined.
+
 # Contribution
 Anyone can contribute as long as they follow the format rules below. This isn't like a personal project or anything. Just make sure every commit that the ROM will properly assemble.
 
